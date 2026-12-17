@@ -9,9 +9,9 @@ let monthlyRevenueChart = null;
 // Load dashboard statistics
 function loadDashboardStats() {
     // Get data from localStorage
-    const vehicles = JSON.parse(localStorage.getItem('vehicles') || '[]');
-    const clients = JSON.parse(localStorage.getItem('clients') || '[]');
-    const contracts = JSON.parse(localStorage.getItem('contracts') || '[]');
+    const vehicles = readStore('vehicles');
+    const clients = readStore('clients');
+    const contracts = readStore('contracts');
     
     // Update statistics cards
     document.getElementById('totalVehicles').textContent = vehicles.length;
@@ -25,11 +25,13 @@ function loadDashboardStats() {
     document.getElementById('availableVehicles').textContent = available;
     
     // Update vehicle breakdown text
-    const breakdown = `${available} Available, ${rented} Rented, ${sold} Sold`;
+    const breakdown = `${available} disponibles, ${rented} loués, ${sold} vendus`;
     document.getElementById('vehicleBreakdown').textContent = breakdown;
     
-    // Count active contracts
+    // Count active contracts (affiché dans la carte « Contrats actifs »)
     const activeContracts = contracts.filter(c => c.status === 'Active').length;
+    const activeEl = document.getElementById('activeContracts');
+    if (activeEl) activeEl.textContent = activeContracts;
     
     // Calculate total revenue
     const totalRevenue = contracts
@@ -70,17 +72,17 @@ function loadVehicleStatusChart(vehicles) {
         data: {
             labels: ['Disponible', 'Loué', 'Vendu'],
             datasets: [{
-                label: 'Vehicles',
+                label: 'Véhicules',
                 data: [statusCounts['Disponible'], statusCounts['Loué'], statusCounts['Vendu']],
                 backgroundColor: [
-                    'rgba(25, 135, 84, 0.8)',   // Green for Disponible
-                    'rgba(255, 193, 7, 0.8)',   // Yellow for Loué
-                    'rgba(220, 53, 69, 0.8)'    // Red for Vendu
+                    'rgba(21, 128, 61, 0.85)',  // vert = Disponible
+                    'rgba(217, 119, 6, 0.85)',  // ambre = Loué
+                    'rgba(55, 65, 81, 0.9)'     // charbon = Vendu
                 ],
                 borderColor: [
-                    'rgba(25, 135, 84, 1)',
-                    'rgba(255, 193, 7, 1)',
-                    'rgba(220, 53, 69, 1)'
+                    'rgba(21, 128, 61, 1)',
+                    'rgba(217, 119, 6, 1)',
+                    'rgba(31, 41, 55, 1)'
                 ],
                 borderWidth: 2
             }]
@@ -130,7 +132,7 @@ function loadMonthlyRevenueChart(contracts) {
     
     for (let i = 5; i >= 0; i--) {
         const date = new Date(currentYear, currentMonth - i, 1);
-        const monthName = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        const monthName = date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
         monthLabels.push(monthName);
         
         // Calculate revenue for this month
@@ -158,10 +160,10 @@ function loadMonthlyRevenueChart(contracts) {
         data: {
             labels: monthLabels,
             datasets: [{
-                label: 'Revenue ($)',
+                label: 'Revenu (MAD)',
                 data: monthlyRevenue,
-                backgroundColor: 'rgba(13, 110, 253, 0.8)',
-                borderColor: 'rgba(13, 110, 253, 1)',
+                backgroundColor: 'rgba(190, 18, 60, 0.82)',
+                borderColor: 'rgba(159, 18, 57, 1)',
                 borderWidth: 2,
                 borderRadius: 6
             }]
@@ -176,7 +178,7 @@ function loadMonthlyRevenueChart(contracts) {
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            return 'Revenue: ' + formatCurrency(context.parsed.y);
+                            return 'Revenu : ' + formatCurrency(context.parsed.y);
                         }
                     }
                 }
@@ -186,7 +188,7 @@ function loadMonthlyRevenueChart(contracts) {
                     beginAtZero: true,
                     ticks: {
                         callback: function(value) {
-                            return '$' + value.toLocaleString();
+                            return value.toLocaleString('fr-FR') + ' MAD';
                         }
                     },
                     grid: {
@@ -213,7 +215,7 @@ function loadRecentContracts(contracts) {
         .slice(0, 5);
     
     if (recent.length === 0) {
-        recentContractsDiv.innerHTML = '<p class="text-muted text-center py-3 mb-0">No recent contracts</p>';
+        recentContractsDiv.innerHTML = '<p class="text-muted text-center py-3 mb-0">Aucun contrat récent</p>';
         return;
     }
     
@@ -224,14 +226,14 @@ function loadRecentContracts(contracts) {
             <div class="list-group-item">
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="flex-grow-1">
-                        <h6 class="mb-1">${contract.contractNumber}</h6>
-                        <small class="text-muted">${contract.clientName} - ${contract.vehicleInfo}</small>
+                        <h6 class="mb-1">${escapeHtml(contract.contractNumber)}</h6>
+                        <small class="text-muted">${escapeHtml(contract.clientName)} - ${escapeHtml(contract.vehicleInfo)}</small>
                         <div class="mt-1">
                             <small class="text-muted">${formatDate(contract.startDate)} - ${formatDate(contract.endDate)}</small>
                         </div>
                     </div>
                     <div class="text-end ms-3">
-                        <span class="badge bg-${statusClass} mb-2">${contract.status}</span>
+                        <span class="badge bg-${statusClass} mb-2">${escapeHtml(statusLabel(contract.status))}</span>
                         <div><strong>${formatCurrency(contract.totalAmount)}</strong></div>
                     </div>
                 </div>
@@ -243,14 +245,14 @@ function loadRecentContracts(contracts) {
 // Update welcome message with time-based greeting
 function updateWelcomeMessage() {
     const hour = new Date().getHours();
-    let greeting = 'Welcome back';
+    let greeting = 'Bon retour';
     
     if (hour < 12) {
-        greeting = 'Good morning';
+        greeting = 'Bonjour';
     } else if (hour < 18) {
-        greeting = 'Good afternoon';
+        greeting = 'Bon après-midi';
     } else {
-        greeting = 'Good evening';
+        greeting = 'Bonsoir';
     }
     
     const username = localStorage.getItem('username') || 'Admin';

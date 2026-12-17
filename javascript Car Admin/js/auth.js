@@ -14,7 +14,7 @@ function checkAuth() {
     }
 }
 
-// Logout function
+// Se déconnecter function
 function logout() {
     localStorage.removeItem('isAuthenticated');
     localStorage.removeItem('username');

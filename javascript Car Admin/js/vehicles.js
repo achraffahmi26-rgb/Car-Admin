@@ -1,5 +1,5 @@
 /**
- * Vehicles Management Script
+ * Gestion des véhicules Script
  * Handles CRUD operations for vehicles
  */
 
@@ -9,7 +9,7 @@ let sortDirection = 'asc';
 
 // Load vehicles from localStorage
 function loadVehicles() {
-    vehicles = JSON.parse(localStorage.getItem('vehicles') || '[]');
+    vehicles = readStore('vehicles');
     renderVehicles();
 }
 
@@ -34,21 +34,21 @@ function renderVehicles(filteredVehicles = null) {
     noVehicles.style.display = 'none';
     tbody.innerHTML = dataToRender.map(vehicle => `
         <tr>
-            <td><strong>${vehicle.make}</strong></td>
-            <td>${vehicle.model}</td>
-            <td>${vehicle.year}</td>
-            <td><code class="text-primary">${vehicle.licensePlate}</code></td>
+            <td><strong>${escapeHtml(vehicle.make)}</strong></td>
+            <td>${escapeHtml(vehicle.model)}</td>
+            <td>${escapeHtml(vehicle.year)}</td>
+            <td><code class="text-primary">${escapeHtml(vehicle.licensePlate)}</code></td>
             <td><strong class="text-success">${formatCurrency(vehicle.price)}</strong></td>
             <td>
-                <span class="badge bg-${getStatusColor(vehicle.status)}">${vehicle.status}</span>
+                <span class="badge bg-${getStatusColor(vehicle.status)}">${escapeHtml(vehicle.status)}</span>
             </td>
             <td>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-primary btn-action-edit" onclick="editVehicle('${vehicle.id}')" title="Edit Vehicle">
-                        <i class="bi bi-pencil-fill me-1"></i>Edit
+                    <button class="btn btn-primary btn-action-edit" onclick="editVehicle(decodeURIComponent('${encodeURIComponent(vehicle.id)}'))" title="Modifier le véhicule">
+                        <i class="bi bi-pencil-fill me-1"></i>Modifier
                     </button>
-                    <button class="btn btn-danger btn-action-delete" onclick="deleteVehicle('${vehicle.id}')" title="Delete Vehicle">
-                        <i class="bi bi-trash-fill me-1"></i>Delete
+                    <button class="btn btn-danger btn-action-delete" onclick="deleteVehicle(decodeURIComponent('${encodeURIComponent(vehicle.id)}'))" title="Supprimer le véhicule">
+                        <i class="bi bi-trash-fill me-1"></i>Supprimer
                     </button>
                 </div>
             </td>
@@ -69,7 +69,7 @@ function getStatusColor(status) {
 
 // Open vehicle modal for adding
 function openVehicleModal() {
-    document.getElementById('vehicleModalTitle').textContent = 'Add New Vehicle';
+    document.getElementById('vehicleModalTitle').textContent = 'Ajouter un véhicule';
     document.getElementById('vehicleForm').reset();
     document.getElementById('vehicleId').value = '';
 }
@@ -79,7 +79,7 @@ function editVehicle(id) {
     const vehicle = vehicles.find(v => v.id === id);
     if (!vehicle) return;
     
-    document.getElementById('vehicleModalTitle').textContent = 'Edit Vehicle';
+    document.getElementById('vehicleModalTitle').textContent = 'Modifier le véhicule';
     document.getElementById('vehicleId').value = vehicle.id;
     document.getElementById('make').value = vehicle.make;
     document.getElementById('model').value = vehicle.model;
@@ -137,7 +137,7 @@ function saveVehicle() {
 
 // Delete vehicle
 function deleteVehicle(id) {
-    if (confirm('Are you sure you want to delete this vehicle?')) {
+    if (confirm('Supprimer définitivement ce véhicule ?')) {
         vehicles = vehicles.filter(v => v.id !== id);
         saveVehicles();
     }

@@ -122,7 +122,7 @@ function generateId() {
 function formatDate(dateString) {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
+    return date.toLocaleDateString('fr-FR', { 
         year: 'numeric', 
         month: 'short', 
         day: 'numeric' 
@@ -131,19 +131,41 @@ function formatDate(dateString) {
 
 // Format currency
 function formatCurrency(amount) {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('fr-MA', {
         style: 'currency',
-        currency: 'USD'
-    }).format(amount);
+        currency: 'MAD'
+    }).format(Number(amount) || 0);
 }
 
 // Calculate days between two dates
 function calculateDays(startDate, endDate) {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    const diffTime = Math.abs(end - start);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays || 1;
+    // Dates inversées : 0 jour (erreur d'entrée), jamais masquées par Math.abs.
+    if (Number.isNaN(start) || Number.isNaN(end) || end < start) return 0;
+    const diffDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    return diffDays || 1; // même jour = 1 jour de location
+}
+
+// Échappe le texte stocké avant toute insertion dans du HTML (anti-XSS).
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+// Libellé français d'un statut de contrat (valeurs stockées inchangées).
+function statusLabel(status) {
+    return { Active: 'Actif', Pending: 'En attente', Completed: 'Terminé',
+             Expired: 'Expiré', Cancelled: 'Annulé' }[status] || status || '';
+}
+
+// Lecture localStorage tolérante : JSON corrompu ou non-tableau -> [].
+function readStore(key) {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch { return []; }
 }
 
 // Initialize on page load

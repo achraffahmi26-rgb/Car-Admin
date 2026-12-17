@@ -1,0 +1,36 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs / temp / cache
+*.log
+*.tmp
+*.bak
+tmp/
+temp/
+.cache/
+
+# Secrets / local config (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
+
+# Dependencies / build output (if tooling is added later)
+node_modules/
+dist/
+build/
+coverage/
+__pycache__/
+*.pyc

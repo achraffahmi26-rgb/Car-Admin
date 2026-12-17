@@ -1,5 +1,5 @@
 /**
- * Clients Management Script
+ * Gestion des clients Script
  * Handles CRUD operations for clients
  */
 
@@ -9,7 +9,7 @@ let sortDirection = 'asc';
 
 // Load clients from localStorage
 function loadClients() {
-    clients = JSON.parse(localStorage.getItem('clients') || '[]');
+    clients = readStore('clients');
     renderClients();
 }
 
@@ -34,18 +34,18 @@ function renderClients(filteredClients = null) {
     noClients.style.display = 'none';
     tbody.innerHTML = dataToRender.map(client => `
         <tr>
-            <td><strong>${client.name}</strong></td>
-            <td>${client.email}</td>
-            <td>${client.phone}</td>
-            <td>${client.address || '-'}</td>
-            <td><code class="text-primary">${client.licenseNumber}</code></td>
+            <td><strong>${escapeHtml(client.name)}</strong></td>
+            <td>${escapeHtml(client.email)}</td>
+            <td>${escapeHtml(client.phone)}</td>
+            <td>${escapeHtml(client.address || '-')}</td>
+            <td><code class="text-primary">${escapeHtml(client.licenseNumber)}</code></td>
             <td>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-primary btn-action-edit" onclick="editClient('${client.id}')" title="Edit Client">
-                        <i class="bi bi-pencil-fill me-1"></i>Edit
+                    <button class="btn btn-primary btn-action-edit" onclick="editClient(decodeURIComponent('${encodeURIComponent(client.id)}'))" title="Modifier le client">
+                        <i class="bi bi-pencil-fill me-1"></i>Modifier
                     </button>
-                    <button class="btn btn-danger btn-action-delete" onclick="deleteClient('${client.id}')" title="Delete Client">
-                        <i class="bi bi-trash-fill me-1"></i>Delete
+                    <button class="btn btn-danger btn-action-delete" onclick="deleteClient(decodeURIComponent('${encodeURIComponent(client.id)}'))" title="Supprimer le client">
+                        <i class="bi bi-trash-fill me-1"></i>Supprimer
                     </button>
                 </div>
             </td>
@@ -55,7 +55,7 @@ function renderClients(filteredClients = null) {
 
 // Open client modal for adding
 function openClientModal() {
-    document.getElementById('clientModalTitle').textContent = 'Add New Client';
+    document.getElementById('clientModalTitle').textContent = 'Ajouter un client';
     document.getElementById('clientForm').reset();
     document.getElementById('clientId').value = '';
 }
@@ -65,7 +65,7 @@ function editClient(id) {
     const client = clients.find(c => c.id === id);
     if (!client) return;
     
-    document.getElementById('clientModalTitle').textContent = 'Edit Client';
+    document.getElementById('clientModalTitle').textContent = 'Modifier le client';
     document.getElementById('clientId').value = client.id;
     document.getElementById('name').value = client.name;
     document.getElementById('email').value = client.email;
@@ -120,15 +120,15 @@ function saveClient() {
 // Delete client
 function deleteClient(id) {
     // Check if client has active contracts
-    const contracts = JSON.parse(localStorage.getItem('contracts') || '[]');
+    const contracts = readStore('contracts');
     const hasActiveContracts = contracts.some(c => c.clientId === id && c.status === 'Active');
     
     if (hasActiveContracts) {
-        alert('Cannot delete client with active contracts!');
+        alert('Impossible de supprimer un client ayant des contrats actifs !');
         return;
     }
     
-    if (confirm('Are you sure you want to delete this client?')) {
+    if (confirm('Supprimer définitivement ce client ?')) {
         clients = clients.filter(c => c.id !== id);
         saveClients();
     }

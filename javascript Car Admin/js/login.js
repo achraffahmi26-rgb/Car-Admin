@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
             window.location.href = 'pages/dashboard.html';
         } else {
             // Show error message
-            alert('Invalid username or password!\n\nDefault credentials:\nUsername: admin\nPassword: admin123');
+            alert('Nom d’utilisateur ou mot de passe incorrect.');
         }
     });
 });

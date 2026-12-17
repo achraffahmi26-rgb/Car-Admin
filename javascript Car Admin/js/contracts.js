@@ -1,5 +1,5 @@
 /**
- * Contracts Management Script
+ * Gestion des contrats Script
  * Handles CRUD operations for contracts
  */
 
@@ -9,7 +9,7 @@ let sortDirection = 'asc';
 
 // Load contracts from localStorage
 function loadContracts() {
-    contracts = JSON.parse(localStorage.getItem('contracts') || '[]');
+    contracts = readStore('contracts');
     renderContracts();
 }
 
@@ -49,20 +49,20 @@ function renderContracts(filteredContracts = null) {
         
         return `
             <tr>
-                <td><code class="text-primary">${contract.contractNumber}</code></td>
-                <td><strong>${contract.clientName}</strong></td>
-                <td>${contract.vehicleInfo}</td>
+                <td><code class="text-primary">${escapeHtml(contract.contractNumber)}</code></td>
+                <td><strong>${escapeHtml(contract.clientName)}</strong></td>
+                <td>${escapeHtml(contract.vehicleInfo)}</td>
                 <td>${formatDate(contract.startDate)}</td>
                 <td>${formatDate(contract.endDate)}</td>
                 <td><strong class="text-success">${formatCurrency(contract.totalAmount)}</strong></td>
-                <td><span class="badge bg-${statusClass}">${contract.status}</span></td>
+                <td><span class="badge bg-${statusClass}">${escapeHtml(statusLabel(contract.status))}</span></td>
                 <td>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-primary btn-action-edit" onclick="editContract('${contract.id}')" title="Edit Contract">
-                            <i class="bi bi-pencil-fill me-1"></i>Edit
+                        <button class="btn btn-primary btn-action-edit" onclick="editContract(decodeURIComponent('${encodeURIComponent(contract.id)}'))" title="Modifier le contrat">
+                            <i class="bi bi-pencil-fill me-1"></i>Modifier
                         </button>
-                        <button class="btn btn-danger btn-action-delete" onclick="deleteContract('${contract.id}')" title="Delete Contract">
-                            <i class="bi bi-trash-fill me-1"></i>Delete
+                        <button class="btn btn-danger btn-action-delete" onclick="deleteContract(decodeURIComponent('${encodeURIComponent(contract.id)}'))" title="Supprimer le contrat">
+                            <i class="bi bi-trash-fill me-1"></i>Supprimer
                         </button>
                     </div>
                 </td>
@@ -73,21 +73,21 @@ function renderContracts(filteredContracts = null) {
 
 // Load clients and vehicles for dropdowns
 function loadDropdowns() {
-    const clients = JSON.parse(localStorage.getItem('clients') || '[]');
-    const vehicles = JSON.parse(localStorage.getItem('vehicles') || '[]');
+    const clients = readStore('clients');
+    const vehicles = readStore('vehicles');
     
     const clientSelect = document.getElementById('clientId');
     const vehicleSelect = document.getElementById('vehicleId');
     
     // Populate clients dropdown
-    clientSelect.innerHTML = '<option value="">Select Client</option>' +
-        clients.map(c => `<option value="${c.id}">${c.name} (${c.email})</option>`).join('');
+    clientSelect.innerHTML = '<option value="">Choisir un client</option>' +
+        clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.email)})</option>`).join('');
     
     // Populate vehicles dropdown (only available vehicles - Disponible)
-    vehicleSelect.innerHTML = '<option value="">Select Vehicle</option>' +
+    vehicleSelect.innerHTML = '<option value="">Choisir un véhicule</option>' +
         vehicles
             .filter(v => v.status === 'Disponible')
-            .map(v => `<option value="${v.id}" data-price="${v.price}">${v.make} ${v.model} ${v.year} - ${v.licensePlate}</option>`).join('');
+            .map(v => `<option value="${escapeHtml(v.id)}" data-price="${escapeHtml(v.price)}">${escapeHtml(v.make)} ${escapeHtml(v.model)} ${escapeHtml(v.year)} - ${escapeHtml(v.licensePlate)}</option>`).join('');
 }
 
 // Calculate total amount
@@ -96,7 +96,11 @@ function calculateTotalAmount() {
     const endDate = document.getElementById('endDate').value;
     const dailyRate = parseFloat(document.getElementById('dailyRate').value) || 0;
     
-    if (startDate && endDate && dailyRate) {
+    const endInput = document.getElementById('endDate');
+    const reversed = startDate && endDate && new Date(endDate) < new Date(startDate);
+    endInput.min = startDate || '';
+    endInput.setCustomValidity(reversed ? 'La date de fin doit être postérieure ou égale à la date de début.' : '');
+    if (startDate && endDate && dailyRate && !reversed) {
         const days = calculateDays(startDate, endDate);
         const total = days * dailyRate;
         document.getElementById('totalAmountDisplay').textContent = formatCurrency(total);
@@ -107,7 +111,7 @@ function calculateTotalAmount() {
 
 // Open contract modal for adding
 function openContractModal() {
-    document.getElementById('contractModalTitle').textContent = 'Create New Contract';
+    document.getElementById('contractModalTitle').textContent = 'Créer un contrat';
     document.getElementById('contractForm').reset();
     document.getElementById('contractId').value = '';
     document.getElementById('totalAmountDisplay').textContent = formatCurrency(0);
@@ -134,7 +138,7 @@ function editContract(id) {
     const contract = contracts.find(c => c.id === id);
     if (!contract) return;
     
-    document.getElementById('contractModalTitle').textContent = 'Edit Contract';
+    document.getElementById('contractModalTitle').textContent = 'Modifier le contrat';
     document.getElementById('contractId').value = contract.id;
     loadDropdowns();
     
@@ -174,19 +178,19 @@ function saveContract() {
     
     // Validate dates
     if (new Date(endDate) < new Date(startDate)) {
-        alert('End date must be after start date!');
+        alert('La date de fin doit être postérieure ou égale à la date de début !');
         return;
     }
     
     // Get client and vehicle info
-    const clients = JSON.parse(localStorage.getItem('clients') || '[]');
-    const vehicles = JSON.parse(localStorage.getItem('vehicles') || '[]');
+    const clients = readStore('clients');
+    const vehicles = readStore('vehicles');
     
     const client = clients.find(c => c.id === clientId);
     const vehicle = vehicles.find(v => v.id === vehicleId);
     
     if (!client || !vehicle) {
-        alert('Please select valid client and vehicle!');
+        alert('Veuillez choisir un client et un véhicule valides !');
         return;
     }
     
@@ -258,7 +262,7 @@ function saveContract() {
 
 // Delete contract
 function deleteContract(id) {
-    if (confirm('Are you sure you want to delete this contract?')) {
+    if (confirm('Supprimer définitivement ce contrat ?')) {
         contracts = contracts.filter(c => c.id !== id);
         saveContracts();
     }

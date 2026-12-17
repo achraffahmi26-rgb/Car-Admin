@@ -1278,3 +1278,124 @@ html {
     background: rgba(255, 255, 255, 0.95);
 }
 
+
+/* ============================================================
+   Redesign « Atelier » — crimson + charcoal (automotive).
+   Surcouche en fin de fichier : structure et JS inchangés.
+   ============================================================ */
+:root{
+    --primary-color:#be123c; --crimson:#be123c; --crimson-dark:#881337;
+    --charcoal:#1f2937; --charcoal-950:#111827; --paper:#f4f4f5;
+    --success-color:#15803d; --info-color:#374151; --warning-color:#d97706;
+    --danger-color:#991b1b;
+}
+body{background:var(--paper);color:#1f2937;
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;}
+::selection{background:#fecdd3;color:var(--crimson-dark);}
+*:focus-visible{outline-color:var(--crimson);}
+
+/* Connexion : charbon, halo crimson, carte nette */
+.login-page{background:
+    radial-gradient(820px 460px at 85% -80px,rgba(190,18,60,.5),transparent 60%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 14px,transparent 14px 28px),
+    linear-gradient(155deg,#1f2937,#030712);}
+.login-page::before{display:none;}
+.login-card{border-radius:20px;border-top:6px solid var(--crimson);
+    box-shadow:0 34px 80px rgba(0,0,0,.55);padding:44px 40px;}
+.login-card h2{font-weight:850;letter-spacing:-.02em;color:var(--charcoal-950);}
+.login-card .text-primary{color:var(--crimson)!important;}
+.login-card .input-group-text{background:#fff1f2;color:var(--crimson);}
+.login-card .form-control:focus{border-color:var(--crimson);
+    box-shadow:0 0 0 .25rem rgba(190,18,60,.18);}
+
+/* Barre latérale charbon, actif crimson */
+.sidebar{background:linear-gradient(180deg,#1f2937 0%,#111827 70%,#030712 100%);
+    border-right:3px solid var(--crimson);box-shadow:8px 0 28px rgba(17,24,39,.25);}
+.sidebar-header{background:rgba(0,0,0,.35);border-bottom:1px solid rgba(190,18,60,.5);}
+.sidebar-header h4{letter-spacing:.12em;text-transform:uppercase;font-size:1.05rem;font-weight:850;}
+.sidebar-header h4 .bi{color:#fb7185;}
+.nav-item{border-radius:0 12px 12px 0;margin-right:14px;font-weight:600;}
+.nav-item::before{background:var(--crimson);}
+.nav-item:hover{background:rgba(255,255,255,.07);border-left-color:transparent;transform:none;}
+.nav-item.active{background:linear-gradient(90deg,var(--crimson),#9f1239);color:#fff;
+    border-left-color:transparent;box-shadow:0 10px 22px rgba(190,18,60,.4);}
+.topbar{background:rgba(255,255,255,.92);border-bottom:2px solid var(--charcoal-950);}
+.topbar h5{font-weight:850;letter-spacing:-.01em;text-transform:uppercase;font-size:.98rem;}
+#sidebarToggle:hover{color:var(--crimson);}
+
+/* Cartes et statistiques */
+.card{border:1px solid #e4e4e7;border-radius:16px;box-shadow:0 10px 26px rgba(17,24,39,.07);}
+.card:hover{transform:none;box-shadow:0 16px 34px rgba(17,24,39,.11);}
+.card-header{background:var(--charcoal-950);border-bottom:3px solid var(--crimson);
+    border-radius:16px 16px 0 0;padding:16px 22px;}
+.card:hover .card-header{background:var(--charcoal-950);}
+.card-header h5{color:#f9fafb;font-weight:800;letter-spacing:.03em;text-transform:uppercase;font-size:.92rem;}
+.card-header h5 .bi{color:#fb7185;}
+.stat-card{border:1px solid #e4e4e7;border-left:0;border-top:5px solid var(--charcoal);
+    border-radius:16px;box-shadow:0 10px 26px rgba(17,24,39,.08);}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 20px 38px rgba(17,24,39,.16);}
+.stat-card-primary{border-top-color:var(--crimson);}
+.stat-card-success{border-top-color:#15803d;}
+.stat-card-info{border-top-color:var(--charcoal);}
+.stat-card-warning{border-top-color:#d97706;}
+.stat-card-danger{border-top-color:#991b1b;}
+.stat-icon{border-radius:14px;}
+.stat-card-primary .stat-icon{background:#fff1f2;color:var(--crimson);}
+.stat-card-success .stat-icon{background:#dcfce7;color:#15803d;}
+.stat-card-info .stat-icon{background:#e5e7eb;color:var(--charcoal);}
+.stat-card-warning .stat-icon{background:#fef3c7;color:#b45309;}
+.stat-card-danger .stat-icon{background:#fee2e2;color:#991b1b;}
+.stat-content h3{font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+.stat-content p{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;}
+
+/* Boutons, badges, tableaux, formulaires */
+.btn{border-radius:10px;font-weight:700;}
+.btn-primary{background:linear-gradient(180deg,#e11d48,var(--crimson));border-color:var(--crimson-dark);
+    box-shadow:0 10px 20px rgba(190,18,60,.3);}
+.btn-primary:hover,.btn-primary:focus{background:var(--crimson-dark);border-color:var(--crimson-dark);}
+.btn-outline-primary{color:var(--crimson);border-color:#fda4af;}
+.btn-outline-primary:hover{background:var(--crimson);border-color:var(--crimson);color:#fff;}
+.btn-outline-success{color:#15803d;border-color:#86efac;}
+.btn-outline-success:hover{background:#15803d;border-color:#15803d;color:#fff;}
+.btn-outline-info{color:var(--charcoal);border-color:#9ca3af;}
+.btn-outline-info:hover{background:var(--charcoal);border-color:var(--charcoal);color:#fff;}
+.btn-action-edit{background:var(--charcoal);border-color:var(--charcoal);}
+.btn-action-edit:hover{background:var(--charcoal-950);border-color:var(--charcoal-950);
+    box-shadow:0 4px 10px rgba(17,24,39,.35);}
+.btn-action-delete{background:#fff;border:1.5px solid #fda4af;color:var(--crimson);}
+.btn-action-delete:hover{background:var(--crimson);border-color:var(--crimson);color:#fff;
+    box-shadow:0 4px 10px rgba(190,18,60,.35);}
+.text-primary{color:var(--crimson)!important;}
+.table thead th{background:var(--charcoal-950);color:#f3f4f6;border-bottom:3px solid var(--crimson);
+    font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;}
+.table tbody td{border-color:#ececee;}
+.table-hover tbody tr:hover{background:#fff1f2;transform:none;box-shadow:none;}
+.table code{color:var(--crimson-dark);background:#fff1f2;font-weight:700;}
+.badge{border-radius:99px;}
+.form-label{font-weight:700;color:var(--charcoal);}
+.form-control,.form-select{border-radius:10px;border-color:#d4d4d8;}
+.form-control:focus,.form-select:focus{border-color:var(--crimson);
+    box-shadow:0 0 0 .25rem rgba(190,18,60,.16);transform:none;}
+.input-group:focus-within .input-group-text{background:#fff1f2;border-color:var(--crimson);color:var(--crimson);}
+.modal-content{border-radius:18px;overflow:hidden;}
+.modal-header{background:var(--charcoal-950);border-bottom:3px solid var(--crimson);}
+.modal-header .modal-title{color:#f9fafb;font-weight:800;}
+.modal-header .btn-close{filter:invert(1);}
+.modal-footer{background:#fafafa;}
+.list-group-item:hover{background:#fff1f2;border-color:#fecdd3;transform:none;}
+.dropdown-item:hover{background:#fff1f2;transform:none;}
+@media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;}
+    .stat-card:hover,.btn:hover{transform:none;}
+}
+/* 5 cartes statistiques sur une ligne en très grand écran */
+.content-wrapper .row > .col-xl{min-width:0;}
+.stat-card{min-width:0;}
+.stat-content{min-width:0;}
+.stat-content h3{font-size:clamp(1.25rem,1.6vw,2rem);white-space:nowrap;}
+@media (max-width:1199.98px){.stat-content h3{font-size:1.75rem;}}
+@media (min-width:1200px){
+    .stat-card{padding:20px 16px;}
+    .stat-icon{width:48px;height:48px;font-size:1.35rem;margin-right:12px;flex:0 0 auto;}
+    .stat-content h3{font-size:1.18rem;}
+}
