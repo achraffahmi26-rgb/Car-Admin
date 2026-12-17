@@ -8,7 +8,7 @@ contracts, with a dashboard overview. Data is persisted in the browser's
 > Learning/demo project. The login is a local demo check — it is not real
 > authentication and must not protect real business data.
 
-![Dashboard](docs/screenshots/02-dashboard.png)
+<p align="center"><img src="docs/screenshots/02-dashboard.png" alt="Dashboard" width="760"></p>
 
 🎬 [Demo video](docs/demo.mp4) (17 s)
 
@@ -86,11 +86,11 @@ Identity: **crimson + charcoal** automotive theme._
 
 | Login | Dashboard |
 | --- | --- |
-| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| <img src="docs/screenshots/01-login.png" alt="Login" width="430"> | <img src="docs/screenshots/02-dashboard.png" alt="Dashboard" width="430"> |
 | **Vehicles** | **Clients** |
-| ![Vehicles](docs/screenshots/03-vehicles.png) | ![Clients](docs/screenshots/04-clients.png) |
+| <img src="docs/screenshots/03-vehicles.png" alt="Vehicles" width="430"> | <img src="docs/screenshots/04-clients.png" alt="Clients" width="430"> |
 | **Contracts** | |
-| ![Contracts](docs/screenshots/05-contracts.png) | |
+| <img src="docs/screenshots/05-contracts.png" alt="Contracts" width="430"> | |
 
 ## Known limitations
 
